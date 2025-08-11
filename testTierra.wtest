@@ -1,0 +1,458 @@
+import tierra.*
+object fechaTest1{
+  method today() = new Date(year = 2024, month = 1, day = 5)  
+}
+object fechaTest2{
+  method today() = new Date(year = 2024, month = 9,day = 5)  
+}
+
+describe "Test Báculo" {
+//Integrante1
+  test "Un báculo para un guerrero con mucha vida " {
+    unGuerrero.tienePocaVida(false)
+    assert.equals(250, baculo.otorgaPoder(unGuerrero))
+  }
+  test "Un báculo para un guerrero con poca vida tiene tope" {
+    unGuerrero.tienePocaVida(true)
+    assert.equals(400, baculo.otorgaPoder(unGuerrero))
+  }
+  test "Un báculo de poder base 100 para un guerrero con poca vida " {
+    baculo.poderBase(100)
+    unGuerrero.tienePocaVida(true)
+    assert.equals(200, baculo.otorgaPoder(unGuerrero))
+  }
+}
+describe "Test de Espada" {
+  test "Una espada élfica para cualquier guerrero" {
+    espada.magiaQueRige(elfica)
+    assert.equals(250, espada.otorgaPoder(unGuerrero))
+  }
+  test "Una espada enana para un guerrero de vida 100" {
+    unGuerrero.vida(100)
+    espada.magiaQueRige(enana)
+    assert.equals(500, espada.otorgaPoder(unGuerrero))
+  }
+}
+describe "Test Flecha de Bronce" {
+//Integrante3
+  test "Puntos de Flecha de bronce lustrada el 01/01/2024 y usada el 05/01/2024" {
+    flechaDeBronce.fechaActual(fechaTest1)
+    assert.equals(96, flechaDeBronce.valor())
+  }
+  test "Puntos de Flecha de bronce lustrada el 01/01/2024 y usada el 05/09/2024" {
+    flechaDeBronce.fechaActual(fechaTest2)
+    assert.equals(0, flechaDeBronce.valor())
+  }
+}
+describe "Test Gandalf" {
+   const armaTest = object{ 
+      method construirArma(poder) = object {
+      method otorgaPoder(personaje) = poder
+      }
+    }
+  test "El poder de gandalf con vida 100 y un arma de poder 100 más otra de 150" {
+    
+    gandalf1.vida(100)
+    gandalf1.agregarArma(armaTest.construirArma(100))
+    gandalf1.agregarArma(armaTest.construirArma(150))
+
+    assert.equals(2000, gandalf1.poder())
+  }
+   test "El poder de gandalf con vida 5  y un arma de poder 100 más otra de 150" {
+    const gal
+    gandalf1.vida(5)
+    gandalf1.agregarArma(armaTest.construirArma(100))
+    gandalf1.agregarArma(armaTest.construirArma(150))
+
+    assert.equals(1500, gandalf1.poder())
+  }
+}
+//Todos los Integrantes
+describe"Test de Flechas" {
+  test "Flecha aluminio"{
+    assert.equals(50, flechaAluminio.valor())
+  }
+  test"flecha de hierro sin oxidar" {
+    flechaHierro.oxidada(false)
+    assert.equals(70, flechaHierro.valor())
+  }
+  test"flecha de hierro oxidada" {
+    flechaHierro.oxidada(true)
+    assert.equals(35, flechaHierro.valor())
+  }
+  test"Una caja con la flecha de aluminio, la flecha de hierro sin oxidar y una fecha de bronce lustrada el 01/01/2024 y usada el 05/01/2024" {
+
+    flechaDeBronce.fechaActual(fechaTest1)
+    cajaFlechasNegras.agregarFlechas(flechaDeBronce)
+    cajaFlechasNegras.agregarFlechas(flechaAluminio)
+    cajaFlechasNegras.agregarFlechas(flechaHierro)
+
+    assert.equals(83, cajaFlechasNegras.promedioDeFechas())
+
+  }
+
+}
+//Integrante 1
+describe"Test de la zona Lebennin"{
+  test"Gandalf pasa por Lebennin"{
+    gandalf1.vida(100)
+    lebennin.atravesarZona(gandalf1)
+    assert.equals(100, gandalf1.vida())
+  }
+  test"Un guerrero con poder 3000 puede pasar por Lebennin"{
+    unGuerrero.poder(3000)
+    assert.that(lebennin.permiteAtravesar(unGuerrero))
+  }
+  test"Un guerrero con poder 100 puede pasar por Lebennin"{
+    unGuerrero.poder(100)
+    assert.notThat(lebennin.permiteAtravesar(unGuerrero))
+  }
+}
+//Integrante 2 
+describe"Test de la zona Minas Tirith"{
+  test"Un personaje armado puede pasar Minas Tirith"{
+    gandalf1.agregarArma(baculo)
+    assert.that(minasTirith.permiteAtravesar(gandalf1))
+  }
+  test"Un personaje desarmado puede pasar Minas Tirith"{
+    assert.notThat(minasTirith.permiteAtravesar(gandalf1))
+  }
+  test"Gandalf de 100 unidades de vida con el báculo y la espada pasa por Minas Tirith"{
+    gandalf1.vida(100)
+    gandalf1.agregarArma(baculo)
+    gandalf1.agregarArma(espada)
+    minasTirith.permiteAtravesar(gandalf1)
+    minasTirith.atravesarZona(gandalf1)
+    assert.equals(80, gandalf1.vida())
+  }
+}
+
+describe"Test de Lossarnach" {
+  test "Gandalf puede pasar Lossarnach"{
+    assert.that(lossarnach.permiteAtravesar(gandalf1))
+  }
+  test "Gandalf de 100 unidades de vida con el báculo y la espada pasa por Lossarnach"{
+    gandalf1.vida(100)
+    gandalf1.agregarArma(baculo)
+    gandalf1.agregarArma(espada)
+    lossarnach.atravesarZona(gandalf1)
+    assert.equals(104, gandalf1.vida())
+  }
+}
+
+describe "Test Camino de Gondor" {
+  test "Gandalf de 100 unidades de vida con el báculo y la espada, puede atravesar el camino compuesto por Lebennin y Minas Tirith" {
+    gandalf1.vida(100)
+    gandalf1.agregarArma(baculo)
+    gandalf1.agregarArma(espada)
+    caminoDeGondor1.recorrerZona(lebennin)
+    caminoDeGondor1.recorrerZona(minasTirith)
+    assert.that(caminoDeGondor1.recorrido(gandalf1))
+  }
+  test "Gandalf full vida y con su báculo y su espada, atraviesa el camino compuesto por Lebennin y Minas Tirith" {
+    gandalf1.vida(100)
+    gandalf1.agregarArma(baculo)
+    gandalf1.agregarArma(espada)
+    caminoDeGondor1.recorrerZona(lebennin)
+    caminoDeGondor1.recorrerZona(minasTirith)
+    caminoDeGondor1.consecuenciasDelRecorrido(gandalf1)
+    assert.equals(80, gandalf1.vida())
+  }
+}
+describe"Test de Tom" {
+  test "Tom puede atravesar atravesar Lebennin"{
+    assert.that(lebennin.permiteAtravesar(tom1))
+  }
+  test "Tom atraviesa el camino que pasa por Gondor antes mencionado"{
+    caminoDeGondor1.recorrerZona(lebennin)
+    caminoDeGondor1.recorrerZona(minasTirith)
+    caminoDeGondor1.recorrido(tom)
+    caminoDeGondor1.consecuenciasDelRecorrido(tom)
+    assert.equals(2000, tom.poder())
+    assert.equals(100, tom.cantidadDeArmas())
+  }
+}
+//----------------------------------tp2--------------------
+describe "Test de Arsenal" {
+  test "Poder de una espada élfica para cualquier guerrero" {
+    const guerrero1 = new Guerrero ()
+    const espada1 = new Espada(magiaQueRige = elfica)
+
+    assert.equals(250, espada1.otorgaPoder(guerrero1))
+  }
+  test "Poder de una espada enana para un guerrero de vida 100" {
+    const guerrero1 = new Guerrero (vida = 100)
+    const espada1 = new Espada(magiaQueRige = enana)
+
+    assert.equals(500, espada1.otorgaPoder(guerrero1))
+  }
+  test "Poder de una espada humana de fraccion 60% para un guerrero de vida 100"{
+    const guerrero1 = new Guerrero (vida = 100)
+    const espada1 = new Espada(magiaQueRige = humana)
+
+    assert.equals(600, espada1.otorgaPoder(guerrero1))
+  }
+  test "Poder de una daga élfica para cualquier guerrero" {
+    const guerrero1 = new Guerrero ()
+    const daga = new Daga(magiaQueRige = elfica)
+
+    assert.equals(125, daga.otorgaPoder(guerrero1))
+  }
+  test "Poder de un arco de largo 10 y tensión 40" {
+    const guerrero1 = new Guerrero ()
+    const arco = new Arco(largo = 10)
+   
+    assert.equals(40, arco.otorgaPoder(guerrero1))
+  }
+  
+  test "Poder de una ballesta de largo 10 para un personaje con 100 de vida y 5 armas" {
+    const guerrero1 = new Guerrero (vida = 100, armas = [espada, espada, baculo, baculo, espada])
+    const ballesta = new Ballesta(largo = 10)
+
+    assert.equals(48, ballesta.otorgaPoder(guerrero1))
+  }
+ 
+  test "Poder de una ballesta de largo 10 para un personaje con 100 de vida y 3 armas" {
+    const guerrero1 = new Guerrero (vida = 100, armas = [espada, espada, baculo])
+    const ballesta = new Ballesta(largo = 10)
+
+    assert.equals(44, ballesta.otorgaPoder(guerrero1))
+  }
+    test "Poder de un hacha de valor fijo 10 de mango de madera ruberóica de porcentaje 50% para cualquier personaje" {
+    const guerrero1 = new Guerrero ()
+    const hacha = new Hacha(valorFijo = 10, tipoDeMadera = ruberoica)
+    ruberoica.porcentaje(50)
+
+    assert.equals(15, hacha.otorgaPoder(guerrero1))
+  }
+  test "Poder de un hacha de valor fijo 10 de mango de madera Luduenica de porcentaje 50% para cualquier personaje" {
+    const guerrero1 = new Guerrero ()
+    const hacha = new Hacha(valorFijo = 10, tipoDeMadera = luduenica)
+    luduenica.porcentaje(50)
+
+    assert.equals(25, hacha.otorgaPoder(guerrero1))
+  }
+  test "Poder de un hacha de valor 10 de mango de madera nolan para cualquier personaje" {
+    const guerrero1 = new Guerrero ()
+    const hacha = new Hacha(valorFijo = 10, tipoDeMadera = nolan)
+    
+    assert.equals(45, hacha.otorgaPoder(guerrero1))
+  }
+}
+describe "Test de Guerreros" {
+  test "Poder de Frodo" {
+    assert.equals(560, frodo.poder())
+  }
+  test "Poder de Gimli" {
+    assert.equals(138, gimli.poder())
+  }
+  test "Poder de Légolas con un pocillo de 2000" {
+    legolas.pocilloMagico(2000)
+    assert.equals(1000, legolas.poder())
+  }
+  test "Poder de Aragorn" {
+    aragorn.calcular()
+    assert.equals(1084.80, aragorn.poder())
+  }
+}
+
+describe"Tests de Caminos: " {
+  test "Frodo en el Bosque de Fangorn"{
+    assert.that(caminoBosque.puedeAtravesarTodasLasZonas(frodo))
+  }
+  test "La energía de Frodo baja como consecuencia del Bosque de Fangorn"{
+    caminoBosque.consecuenciasDelRecorrido(frodo)
+    assert.equals(50, frodo.vida())
+  }
+  test "Gimli va a atravesar el camino de Rohan (la condición de edoras no la cumple)"{
+    assert.throwsException({ caminoDeRohan.consecuenciasDelRecorrido(gimli) }
+  )
+ }
+}
+//---------------------------------------------TP 3----------------------------------------------------------------
+//Integrante 1
+describe"Tests de Tactica: " {
+  test "Un guerrero con tactica Ágil enfrenta a otro guerrero"{
+    const guerrero1 = new Guerrero(vida=100,poder =100)
+    guerrero1.tactica(agil)
+
+    const guerrero2 = new Guerrero(vida=80, poder=100)
+
+    guerrero1.enfrentar(guerrero2)
+
+    assert.equals(90, guerrero1.vida())
+    assert.equals(200, guerrero1.poder())
+    assert.equals(70, guerrero2.vida())
+  }
+
+  test "Un guerrero con tactica de Resistencia enfrenta a otro guerrero"{
+  const guerrero1 = new Guerrero(vida=100,poder = 90)
+  guerrero1.tactica(resistencia)
+
+  const guerrero2 = new Guerrero(vida=80, poder=100)
+
+  guerrero1.enfrentar(guerrero2)
+
+  assert.equals(95, guerrero1.vida())
+
+  assert.equals(71, guerrero2.vida())
+  }
+
+  test "Un guerrero con tactica Caruso enfrenta a otro guerrero con un poder mayor al umbral de energia"{
+  const caruso = new Caruso(umbralEnergia = 80)
+
+  const guerrero1 = new Guerrero(vida=100,poder = 100)
+  guerrero1.tactica(caruso)
+
+  const guerrero2 = new Guerrero(vida=100, poder=90)
+
+  guerrero1.enfrentar(guerrero2)
+
+  assert.equals(90, guerrero1.vida())
+
+  assert.equals(100, guerrero2.vida())
+  }
+
+  test "Un guerrero con tactica Caruso enfrenta a otro guerrero con un poder menor al umbral de energia"{
+  const caruso = new Caruso(umbralEnergia = 100)
+
+  const guerrero1 = new Guerrero(vida=100,poder = 150)
+  guerrero1.tactica(caruso)
+
+  const guerrero2 = new Guerrero(vida=100, poder=80)
+
+  guerrero1.enfrentar(guerrero2)
+
+  assert.equals(92, guerrero1.vida())
+
+  assert.equals(85, guerrero2.vida())
+  }
+
+  test "Un guerrero con tactica LaCuatroTresTres y vida mayor a 60 enfrenta a otro guerrero"{
+  const guerrero1 = new Guerrero(vida=70,poder = 100)
+  guerrero1.tactica(laCuatroTresTres)
+
+  const guerrero2 = new Guerrero(vida=100, poder=80)
+
+  guerrero1.enfrentar(guerrero2)
+
+  assert.equals(70, guerrero1.vida())
+
+  assert.equals(80, guerrero2.vida())
+  }
+
+  test "Un guerrero con tactica LaCuatroTresTres y vida menor o igual a 60 enfrenta a otro guerrero"{
+  const guerrero1 = new Guerrero(vida=60,poder = 100)
+  guerrero1.tactica(laCuatroTresTres)
+
+  const guerrero2 = new Guerrero(vida=100, poder=80)
+
+  guerrero1.enfrentar(guerrero2)
+
+  assert.equals(52, guerrero1.vida())
+
+  assert.equals(80, guerrero2.vida())
+  }
+
+  test "Un guerrero con 0 de vida (sin importar la tactica) enfrenta a otro guerrero"{
+  const guerrero1 = new Guerrero(vida=0,poder =100)
+  guerrero1.tactica(agil)
+
+  const guerrero2 = new Guerrero(vida=80, poder=100)
+
+  guerrero1.enfrentar(guerrero2)
+
+  assert.equals(0, guerrero1.vida())
+  assert.equals(100, guerrero1.poder())
+  assert.equals(80, guerrero2.vida())
+
+  }
+}
+
+//Integrante2
+describe"Tests de Penalidades: " {
+  test "Gimli pierde toda su vida al pasar por el camino de Rohan"{
+    caminoDeRohan.agregarPenalidad(pierdeTodaLaVida)
+    assert.throwsExceptionWithType(new CaminoSinAtravesarleException(), {caminoDeRohan.consecuenciasDelRecorrido(gimli)})
+    assert.equals(0, gimli.vida())
+  }
+  test "Gimlii pierde una fraccion de vida al pasar por el camino de Rohan"{
+    const pierdeFraccionDeVida = new PierdeUnaFraccionDeVida(fraccion = 0.6)
+    caminoDeGondor.agregarPenalidad(pierdeFraccionDeVida)
+    assert.throwsExceptionWithType(new CaminoSinAtravesarleException(), {caminoDeGondor.consecuenciasDelRecorrido(gimli)})
+    assert.equals(28, gimli.vida())
+  }
+  test "Gimli pierde su arma de mayor poder al pasar por el camino de Rohan"{
+    caminoDeRohan.agregarPenalidad(pierdeArmaMasPoderosa)
+    assert.throwsExceptionWithType(new CaminoSinAtravesarleException(), {caminoDeRohan.consecuenciasDelRecorrido(gimli)})
+    assert.equals([], gimli.armas())
+  }
+  test "Gimli pierde toda su vida, una fraccion de vida y su arma de mayor poder al pasar por el camino de Rohan"{
+    const pierdeFraccionDeVida = new PierdeUnaFraccionDeVida(fraccion = 0.6)
+    caminoDeRohan.agregarPenalidad(pierdeTodaLaVida)
+    caminoDeRohan.agregarPenalidad(pierdeFraccionDeVida)
+    caminoDeRohan.agregarPenalidad(pierdeArmaMasPoderosa)
+    assert.throwsExceptionWithType(new CaminoSinAtravesarleException(), {caminoDeRohan.consecuenciasDelRecorrido(gimli)})
+    assert.equals(0, gimli.vida())
+    assert.equals(0, gimli.vida())
+    assert.equals([], gimli.armas())
+  }
+}
+
+//Integrante 3
+describe "Test de los Anillos" {
+
+  const baculo = new Baculo(poderBase = 250)
+  const espada = new Espada(magiaQueRige = enana, coeficienteMultiplicativoMagico = 10)
+  const daga = new Daga(magiaQueRige = elfica, coeficienteMultiplicativoMagico = 10)
+
+  test "Un guerrero invoca el anillo de fuego"{
+    const anilloDeFuego = new AnillosDeFuego(duenio = frodo)
+    frodo.archienemigo(gollum)
+    frodo.vida(60)
+    gollum.vida(80)
+    anilloDeFuego.invocarAnillo()
+    assert.equals(60, gollum.vida())
+    assert.equals(100, frodo.vida())
+  }
+
+  test "Un guerrero invoca el anillo maldito"{
+    const anilloMaldito = new AnillosMalditos(duenio = frodo)
+    frodo.vida()
+    frodo.agregarArma(baculo)
+    anilloMaldito.invocarAnillo()
+    assert.equals(100, frodo.vida())
+    assert.equals(1, frodo.cantidadDeArmas())
+  }
+
+  test "Un guerrero invoca el anillo de aire"{
+    const anilloDeAire = new AnillosDeAire(duenio = frodo)
+    frodo.vida(60)
+    frodo.mejorAmigo(gandalf)
+    gandalf.vida(70)
+    anilloDeAire.invocarAnillo()
+    assert.equals(100, frodo.vida())
+    assert.equals(100, gandalf.vida())
+  }
+
+  test "Un guerrero invoca el anillo unico cuando tiene mas de 3 armas"{
+    const ballesta = new Ballesta(largo = 10)
+    //anilloUnico.duenio(gollum)
+    gollum.agregarArma(baculo)
+    gollum.agregarArma(espada)
+    gollum.agregarArma(daga)
+    gollum.agregarArma(ballesta)
+    gollum.vida(70)
+    anilloUnico.invocarAnillo()
+    assert.equals(80, gollum.vida())
+  }
+
+   test "Un guerrero invoca el anillo unico cuando tiene 3 armas o menos"{
+    //anilloUnico.duenio(gollum)
+    gollum.vida(70)
+    gollum.agregarArma(baculo)
+    gollum.agregarArma(espada)
+    anilloUnico.invocarAnillo()
+    assert.equals(70, gollum.vida())
+  }
+}
